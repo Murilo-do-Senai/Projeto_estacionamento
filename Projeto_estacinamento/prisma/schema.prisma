@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Usuario{
+  id Int @id @default(autoincrement())
+  nome String
+  email String @unique
+  senha String
+  perfil String @default("Funcionario")
+  criadoEM DateTime @default(now())
+  atualizadoEM DateTime @updatedAt
+  movimentacoes Movimento[]
+}
+
+model Cliente{
+  id Int @id @default(autoincrement())
+  nome String
+  cpf String @unique
+  telefone String
+  email String ?
+  criadoEM DateTime @default(now())
+  veiculo Veiculo[]
+}
+
+model Vaga{
+  id Int @id @default(autoincrement())
+  numero String @unique
+  setor String 
+  tipo String
+  status String @default("Livre")
+  criadoEM DateTime @default(now())
+  
+  movimentacao Movimento[]
+}
+
+model Veiculo{
+  id Int @id @default(autoincrement())
+  placa String @unique
+  modelo String 
+  marca String
+  cor String
+  tipo String
+  criadoEM DateTime @default(now())
+
+  ClienteId Int
+  cliente Cliente @relation(fields:[ClienteId],references: [id])
+  movimentacoes Movimento[]
+}
+
+model Movimento{
+  id Int @id @default(autoincrement())
+  dataEntrada DateTime @default(now())
+  dataSaida DateTime ?
+  valorHora Decimal @db.Decimal(10,2)
+  valorTotal Decimal @db.Decimal(10,2)
+  status String @default("Aberto")
+  criadoEM DateTime @default(now())
+  atualizadoEM DateTime @updatedAt
+  
+  veiculoId Int
+  Veiculo Veiculo @relation(fields:[veiculoId],references: [id])
+
+  vagaId Int
+  Vaga Vaga @relation(fields:[vagaId],references: [id])
+
+  usuarioId Int
+  Usuario Usuario @relation(fields:[usuarioId],references: [id])
+}
+
